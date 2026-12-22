@@ -105,7 +105,7 @@ data "azuredevops_users" "git_permissions" {
 data "azuredevops_groups" "git_permissions" {
   count = length(local.git_permission_groups) > 0 ? 1 : 0
 
-  project_id = data.azuredevops_project.this.id
+  project_id = azuredevops_git_repository.this.project_id
 
   lifecycle {
     postcondition {

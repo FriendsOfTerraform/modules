@@ -3,8 +3,8 @@
 These tests use Terraform's mocked Azure DevOps provider. They never contact an
 Azure DevOps organization, require no PAT, and create no real resources.
 Most scenarios use mocked plans with computed values supplied during planning.
-The lifecycle scenario uses a mocked apply followed by a plan and then forgets
-the mocked objects without destroying them. These are not live integration
+The lifecycle and permission scenarios use mocked applies followed by plans,
+then forget the mocked objects without destroying them. These are not live integration
 tests and do not verify Azure DevOps API behavior or real import IDs.
 
 ## Running

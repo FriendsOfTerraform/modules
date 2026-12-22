@@ -210,40 +210,15 @@ the configured default branch. Short names are normalized to full refs.
 
 ## Managing existing repositories
 
-The `import` input above creates a new repository by copying another Git
-repository; it does not bring an existing Azure DevOps repository into Terraform
-state. To manage existing resources, configure the module to match them and import
-the repository and each non-default branch that the module manages. For example,
-with a module named `repository` and a `develop` branch key, the Terraform
-resource addresses are:
+The module ignores differences in repository initialization and branch creation
+sources for existing resources, avoiding replacements caused by fields that may
+not be available after import. Changing these inputs later does not reinitialize
+the repository or move an existing branch.
 
-```text
-module.repository.azuredevops_git_repository.this
-module.repository.azuredevops_git_repository_branch.this["develop"]
-```
-
-Use the import ID formats documented by the Azure DevOps provider for
-[`azuredevops_git_repository`](https://registry.terraform.io/providers/microsoft/azuredevops/latest/docs/resources/git_repository#import)
-and [`azuredevops_git_repository_branch`](https://registry.terraform.io/providers/microsoft/azuredevops/latest/docs/resources/git_repository_branch#import).
-Use the exact configured key for each branch. The default branch and wildcard
-entries have no branch resource to import. Existing policies and permissions
-that are configured in the module must also be imported separately or Terraform
-may attempt to create duplicates. Review a plan before applying.
-
-The repository's `initialization` and each branch's `ref_branch`,
-`ref_commit_id`, and `ref_tag` are creation-only inputs and ignored for existing
-resources. Changing them later does not reinitialize a repository or move a
-branch. Other settings remain managed and can still produce changes in a plan.
-Changing a fork parent is not ignored and may require replacement.
-
-The repository and managed branches use `prevent_destroy`, so Terraform rejects
-their destruction or replacement while the relevant resource configuration
-remains present. This also applies to an ordinary `terraform destroy`. It is not
-protection against direct Azure DevOps changes or a guarantee after the resource
-configuration is removed. To intentionally delete or replace one, use an
-explicitly reviewed migration that removes the protection first. To stop
-managing an existing resource without deleting it, use an appropriate Terraform
-state-removal procedure and review the plan.
+The repository and managed branches also use `prevent_destroy`. If another
+change requires replacement, Terraform rejects the plan rather than deleting
+the existing resource. This protection applies only while the resource
+configuration remains present; review the import plan before applying.
 
 ## Repository policies
 
