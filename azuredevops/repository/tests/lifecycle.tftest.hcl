@@ -51,10 +51,18 @@ run "different_commit_source" {
   }
 }
 
-run "forget_mock_state" {
-  command   = apply
+run "replace_repository" {
+  command   = plan
   state_key = "lifecycle"
-  module {
-    source = "./tests/fixtures/forget"
+  plan_options {
+    replace = [azuredevops_git_repository.this]
+  }
+}
+
+run "replace_branch" {
+  command   = plan
+  state_key = "lifecycle"
+  plan_options {
+    replace = [azuredevops_git_repository_branch.this["develop"]]
   }
 }

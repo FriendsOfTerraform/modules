@@ -13,7 +13,6 @@ resource "azuredevops_git_repository_branch" "this" {
   ref_tag       = local.branch_source_types[each.key] == "tag" ? each.value.based_on : null
 
   lifecycle {
-    prevent_destroy = true
-    ignore_changes  = [ref_branch, ref_commit_id, ref_tag]
+    ignore_changes = [ref_branch, ref_commit_id, ref_tag]
   }
 }

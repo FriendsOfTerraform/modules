@@ -362,11 +362,3 @@ run "reject_missing_user" {
   }
   expect_failures = [data.azuredevops_users.git_permissions]
 }
-
-run "forget_mock_state" {
-  state_key = "permissions"
-  command   = apply
-  module {
-    source = "./tests/fixtures/forget"
-  }
-}

@@ -20,7 +20,6 @@ resource "azuredevops_git_repository" "this" {
   }
 
   lifecycle {
-    prevent_destroy = true
-    ignore_changes  = [initialization]
+    ignore_changes = [initialization]
   }
 }

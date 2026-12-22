@@ -215,10 +215,8 @@ sources for existing resources, avoiding replacements caused by fields that may
 not be available after import. Changing these inputs later does not reinitialize
 the repository or move an existing branch.
 
-The repository and managed branches also use `prevent_destroy`. If another
-change requires replacement, Terraform rejects the plan rather than deleting
-the existing resource. This protection applies only while the resource
-configuration remains present; review the import plan before applying.
+Other changes may still cause Terraform to delete or replace repositories or
+branches. Review the import plan before applying.
 
 ## Repository policies
 
