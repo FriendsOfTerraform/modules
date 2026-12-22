@@ -1,4 +1,5 @@
 mock_provider "azuredevops" {
+  override_during = plan
   mock_data "azuredevops_project" {
     defaults = { id = "00000000-0000-0000-0000-000000000001" }
   }
@@ -29,7 +30,7 @@ run "default_policies_unmanaged" {
 }
 
 run "all_policies_enabled" {
-  command = apply
+  command = plan
   variables {
     policy = {
       commit_author_email_validation = ["*@example.com", "!blocked@example.com"]
@@ -68,7 +69,7 @@ run "all_policies_enabled" {
 }
 
 run "false_disables_boolean_policies" {
-  command = apply
+  command = plan
   variables {
     policy = { case_enforcement = false, reserved_names = false }
   }
@@ -91,7 +92,7 @@ run "false_disables_boolean_policies" {
 }
 
 run "minimum_limits" {
-  command = apply
+  command = plan
   variables { policy = { maximum_path_length = 1, maximum_file_size = 1 } }
   assert {
     condition = (
@@ -103,7 +104,7 @@ run "minimum_limits" {
 }
 
 run "maximum_limits" {
-  command = apply
+  command = plan
   variables { policy = { maximum_path_length = 10000, maximum_file_size = 200 } }
   assert {
     condition = (

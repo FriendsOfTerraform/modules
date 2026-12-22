@@ -1,6 +1,13 @@
 mock_provider "azuredevops" {
+  override_during = plan
   mock_data "azuredevops_project" {
     defaults = { id = "00000000-0000-0000-0000-000000000001" }
+  }
+  mock_resource "azuredevops_git_repository_branch" {
+    defaults = {
+      id             = "branch-id"
+      last_commit_id = "0123456789abcdef0123456789abcdef01234567"
+    }
   }
   mock_resource "azuredevops_git_repository" {
     defaults = { id = "00000000-0000-0000-0000-000000000002" }
@@ -14,7 +21,7 @@ variables {
 }
 
 run "clean_repository" {
-  command = apply
+  command = plan
 
   assert {
     condition     = length(output.branches) == 0
@@ -55,7 +62,7 @@ run "clean_repository" {
 }
 
 run "import_repository" {
-  command = apply
+  command = plan
   variables {
     enabled        = false
     default_branch = "refs/heads/develop"
@@ -80,7 +87,7 @@ run "import_repository" {
 }
 
 run "import_with_service_connection" {
-  command = apply
+  command = plan
   variables {
     import = {
       source_repo_url       = "https://example.com/source.git"
@@ -98,7 +105,7 @@ run "import_with_service_connection" {
 }
 
 run "fork_repository" {
-  command = apply
+  command = plan
   variables {
     fork = { parent_repository_id = "00000000-0000-0000-0000-000000000004" }
   }
@@ -112,10 +119,11 @@ run "fork_repository" {
 }
 
 run "branch_source_routing" {
-  command = apply
+  command = plan
 
   override_resource {
-    target = azuredevops_git_repository_branch.this["refs/heads/develop"]
+    target          = azuredevops_git_repository_branch.this["refs/heads/develop"]
+    override_during = plan
     values = {
       id             = "00000000-0000-0000-0000-000000000002:develop"
       last_commit_id = "0123456789abcdef0123456789abcdef01234567"

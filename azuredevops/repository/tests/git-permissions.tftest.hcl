@@ -11,6 +11,7 @@ mock_provider "azuredevops" {
   }
 
   mock_data "azuredevops_users" {
+    override_during = plan
     defaults = {
       users = [
         {
@@ -28,6 +29,7 @@ mock_provider "azuredevops" {
   }
 
   mock_data "azuredevops_groups" {
+    override_during = plan
     defaults = {
       groups = [
         { descriptor = "vssgp.readers", display_name = "Readers" },
@@ -43,8 +45,14 @@ variables {
   default_branch = "main"
 }
 
+run "create_repository" {
+  state_key = "permissions"
+  command   = apply
+}
+
 run "empty_assignments" {
-  command = plan
+  state_key = "permissions"
+  command   = plan
 
   assert {
     condition     = length(azuredevops_git_permissions.this) == 0 && length(data.azuredevops_groups.git_permissions) == 0 && length(data.azuredevops_users.git_permission_build_services) == 0
@@ -53,7 +61,8 @@ run "empty_assignments" {
 }
 
 run "mixed_principals_and_scopes" {
-  command = apply
+  state_key = "permissions"
+  command   = plan
 
   override_data {
     target = data.azuredevops_users.git_permissions["alice@example.com"]
@@ -134,7 +143,8 @@ run "mixed_principals_and_scopes" {
 }
 
 run "reject_empty_principals" {
-  command = plan
+  state_key = "permissions"
+  command   = plan
   variables {
     permissions = { invalid = { permissions = { GenericRead = "Allow" } } }
   }
@@ -142,7 +152,8 @@ run "reject_empty_principals" {
 }
 
 run "reject_null_assignment" {
-  command = plan
+  state_key = "permissions"
+  command   = plan
   variables {
     permissions = { invalid = null }
   }
@@ -150,7 +161,8 @@ run "reject_null_assignment" {
 }
 
 run "reject_null_permissions" {
-  command = plan
+  state_key = "permissions"
+  command   = plan
   variables {
     permissions = { invalid = { descriptors = ["svc.explicit"], permissions = null } }
   }
@@ -158,7 +170,8 @@ run "reject_null_permissions" {
 }
 
 run "reject_empty_permissions" {
-  command = plan
+  state_key = "permissions"
+  command   = plan
   variables {
     permissions = { invalid = { descriptors = ["svc.explicit"], permissions = {} } }
   }
@@ -166,7 +179,8 @@ run "reject_empty_permissions" {
 }
 
 run "reject_invalid_permission" {
-  command = plan
+  state_key = "permissions"
+  command   = plan
   variables {
     permissions = { invalid = { descriptors = ["svc.explicit"], permissions = { GenericRead = "allow" } } }
   }
@@ -174,7 +188,8 @@ run "reject_invalid_permission" {
 }
 
 run "reject_blank_principal" {
-  command = plan
+  state_key = "permissions"
+  command   = plan
   variables {
     permissions = { invalid = { descriptors = [" "], permissions = { GenericRead = "Allow" } } }
   }
@@ -182,7 +197,8 @@ run "reject_blank_principal" {
 }
 
 run "reject_wildcard_branch_permissions" {
-  command = plan
+  state_key = "permissions"
+  command   = plan
   variables {
     branches = {
       "release/*" = {
@@ -194,7 +210,8 @@ run "reject_wildcard_branch_permissions" {
 }
 
 run "reject_invalid_branch_assignment" {
-  command = plan
+  state_key = "permissions"
+  command   = plan
   variables {
     branches = {
       main = {
@@ -206,7 +223,8 @@ run "reject_invalid_branch_assignment" {
 }
 
 run "reject_duplicate_resolved_principal" {
-  command = plan
+  state_key = "permissions"
+  command   = plan
 
   override_data {
     target = data.azuredevops_users.git_permissions["alice@example.com"]
@@ -231,7 +249,8 @@ run "reject_duplicate_resolved_principal" {
 }
 
 run "reject_missing_build_service" {
-  command = plan
+  state_key = "permissions"
+  command   = plan
   variables {
     permissions = {
       invalid = {
@@ -244,7 +263,8 @@ run "reject_missing_build_service" {
 }
 
 run "reject_ambiguous_build_service" {
-  command = plan
+  state_key = "permissions"
+  command   = plan
   override_data {
     target = data.azuredevops_users.git_permission_build_services[0]
     values = {
@@ -266,7 +286,8 @@ run "reject_ambiguous_build_service" {
 }
 
 run "reject_ambiguous_project_group" {
-  command = plan
+  state_key = "permissions"
+  command   = plan
   override_data {
     target = data.azuredevops_groups.git_permissions[0]
     values = {
@@ -288,7 +309,8 @@ run "reject_ambiguous_project_group" {
 }
 
 run "reject_missing_project_group" {
-  command = plan
+  state_key = "permissions"
+  command   = plan
   variables {
     permissions = {
       invalid = {
@@ -301,7 +323,8 @@ run "reject_missing_project_group" {
 }
 
 run "reject_ambiguous_user" {
-  command = plan
+  state_key = "permissions"
+  command   = plan
   override_data {
     target = data.azuredevops_users.git_permissions["alice@example.com"]
     values = {
@@ -323,7 +346,8 @@ run "reject_ambiguous_user" {
 }
 
 run "reject_missing_user" {
-  command = plan
+  state_key = "permissions"
+  command   = plan
   override_data {
     target = data.azuredevops_users.git_permissions["alice@example.com"]
     values = { users = [] }

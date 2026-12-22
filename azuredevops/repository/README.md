@@ -11,6 +11,7 @@ Report issues and contribute at [FriendsOfTerraform/modules](https://github.com/
 - [Examples](#examples)
 - [Inputs](#inputs)
 - [Repository initialization](#repository-initialization)
+- [Managing existing repositories](#managing-existing-repositories)
 - [Repository policies](#repository-policies)
 - [Branches and branch policies](#branches-and-branch-policies)
 - [Git permissions](#git-permissions)
@@ -28,7 +29,7 @@ Report issues and contribute at [FriendsOfTerraform/modules](https://github.com/
 - Existing pipelines, users, groups, and service connections referenced by inputs.
 
 Provider `1.16.0` uses a write-only import password, requiring Terraform `>= 1.11`.
-Mocked tests require Terraform `>= 1.7`; the verified combination is Terraform
+Mocked tests require Terraform `>= 1.11`; the verified combination is Terraform
 `1.13.4` and provider `1.16.0`.
 
 Configure authentication in the calling configuration or environment. For PAT
@@ -39,7 +40,7 @@ authentication, the provider supports `AZDO_ORG_SERVICE_URL` and
 
 ### Basic repository
 
-The examples use the GitHub module source pinned to `v1.0.0`.
+The examples use the GitHub module source pinned to `v1.0.1`.
 
 ```hcl
 terraform {
@@ -54,7 +55,7 @@ terraform {
 provider "azuredevops" {}
 
 module "repository" {
-  source = "github.com/FriendsOfTerraform/azuredevops-repository.git?ref=v1.0.0"
+  source = "github.com/FriendsOfTerraform/azuredevops-repository.git?ref=v1.0.1"
 
   name           = "application"
   project_name   = "Example Project"
@@ -69,7 +70,7 @@ resources, policies, or permission assignments are created.
 
 ```hcl
 module "repository" {
-  source = "github.com/FriendsOfTerraform/azuredevops-repository.git?ref=v1.0.0"
+  source = "github.com/FriendsOfTerraform/azuredevops-repository.git?ref=v1.0.1"
 
   name           = "application"
   project_name   = "Example Project"
@@ -207,6 +208,16 @@ fork = {
 `default_branch` must exist in the source repository. Clean initialization creates
 the configured default branch. Short names are normalized to full refs.
 
+## Managing existing repositories
+
+The module ignores differences in repository initialization and branch creation
+sources for existing resources, avoiding replacements caused by fields that may
+not be available after import. Changing these inputs later does not reinitialize
+the repository or move an existing branch.
+
+Other changes may still cause Terraform to delete or replace repositories or
+branches. Review the import plan before applying.
+
 ## Repository policies
 
 All fields default to `null`, which creates no policy resource. Each configured
@@ -253,7 +264,8 @@ the same branch in both forms.
 Named source branches must exist when Azure DevOps processes branch creation.
 The module does not establish per-branch creation ordering for dependencies
 between newly created branches; prefer an existing source such as the default
-branch when provisioning multiple branches together.
+branch when provisioning multiple branches together. `based_on` is used only
+when a branch is created; changing it for an existing branch has no effect.
 
 ### Branch `policy`
 
