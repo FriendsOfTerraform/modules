@@ -11,6 +11,7 @@ Report issues and contribute at [FriendsOfTerraform/modules](https://github.com/
 - [Examples](#examples)
 - [Inputs](#inputs)
 - [Repository initialization](#repository-initialization)
+- [Managing existing repositories](#managing-existing-repositories)
 - [Repository policies](#repository-policies)
 - [Branches and branch policies](#branches-and-branch-policies)
 - [Git permissions](#git-permissions)
@@ -28,7 +29,7 @@ Report issues and contribute at [FriendsOfTerraform/modules](https://github.com/
 - Existing pipelines, users, groups, and service connections referenced by inputs.
 
 Provider `1.16.0` uses a write-only import password, requiring Terraform `>= 1.11`.
-Mocked tests require Terraform `>= 1.7`; the verified combination is Terraform
+Mocked tests require Terraform `>= 1.11`; the verified combination is Terraform
 `1.13.4` and provider `1.16.0`.
 
 Configure authentication in the calling configuration or environment. For PAT
@@ -39,7 +40,7 @@ authentication, the provider supports `AZDO_ORG_SERVICE_URL` and
 
 ### Basic repository
 
-The examples use the GitHub module source pinned to `v1.0.0`.
+The examples use the GitHub module source pinned to `v1.0.1`.
 
 ```hcl
 terraform {
@@ -54,7 +55,7 @@ terraform {
 provider "azuredevops" {}
 
 module "repository" {
-  source = "github.com/FriendsOfTerraform/azuredevops-repository.git?ref=v1.0.0"
+  source = "github.com/FriendsOfTerraform/azuredevops-repository.git?ref=v1.0.1"
 
   name           = "application"
   project_name   = "Example Project"
@@ -69,7 +70,7 @@ resources, policies, or permission assignments are created.
 
 ```hcl
 module "repository" {
-  source = "github.com/FriendsOfTerraform/azuredevops-repository.git?ref=v1.0.0"
+  source = "github.com/FriendsOfTerraform/azuredevops-repository.git?ref=v1.0.1"
 
   name           = "application"
   project_name   = "Example Project"
@@ -207,6 +208,43 @@ fork = {
 `default_branch` must exist in the source repository. Clean initialization creates
 the configured default branch. Short names are normalized to full refs.
 
+## Managing existing repositories
+
+The `import` input above creates a new repository by copying another Git
+repository; it does not bring an existing Azure DevOps repository into Terraform
+state. To manage existing resources, configure the module to match them and import
+the repository and each non-default branch that the module manages. For example,
+with a module named `repository` and a `develop` branch key, the Terraform
+resource addresses are:
+
+```text
+module.repository.azuredevops_git_repository.this
+module.repository.azuredevops_git_repository_branch.this["develop"]
+```
+
+Use the import ID formats documented by the Azure DevOps provider for
+[`azuredevops_git_repository`](https://registry.terraform.io/providers/microsoft/azuredevops/latest/docs/resources/git_repository#import)
+and [`azuredevops_git_repository_branch`](https://registry.terraform.io/providers/microsoft/azuredevops/latest/docs/resources/git_repository_branch#import).
+Use the exact configured key for each branch. The default branch and wildcard
+entries have no branch resource to import. Existing policies and permissions
+that are configured in the module must also be imported separately or Terraform
+may attempt to create duplicates. Review a plan before applying.
+
+The repository's `initialization` and each branch's `ref_branch`,
+`ref_commit_id`, and `ref_tag` are creation-only inputs and ignored for existing
+resources. Changing them later does not reinitialize a repository or move a
+branch. Other settings remain managed and can still produce changes in a plan.
+Changing a fork parent is not ignored and may require replacement.
+
+The repository and managed branches use `prevent_destroy`, so Terraform rejects
+their destruction or replacement while the relevant resource configuration
+remains present. This also applies to an ordinary `terraform destroy`. It is not
+protection against direct Azure DevOps changes or a guarantee after the resource
+configuration is removed. To intentionally delete or replace one, use an
+explicitly reviewed migration that removes the protection first. To stop
+managing an existing resource without deleting it, use an appropriate Terraform
+state-removal procedure and review the plan.
+
 ## Repository policies
 
 All fields default to `null`, which creates no policy resource. Each configured
@@ -253,7 +291,8 @@ the same branch in both forms.
 Named source branches must exist when Azure DevOps processes branch creation.
 The module does not establish per-branch creation ordering for dependencies
 between newly created branches; prefer an existing source such as the default
-branch when provisioning multiple branches together.
+branch when provisioning multiple branches together. `based_on` is used only
+when a branch is created; changing it for an existing branch has no effect.
 
 ### Branch `policy`
 

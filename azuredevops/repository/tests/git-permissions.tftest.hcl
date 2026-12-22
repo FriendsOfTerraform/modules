@@ -1,4 +1,5 @@
 mock_provider "azuredevops" {
+  override_during = plan
   mock_data "azuredevops_project" {
     defaults = {
       id = "00000000-0000-0000-0000-000000000001"
@@ -53,7 +54,7 @@ run "empty_assignments" {
 }
 
 run "mixed_principals_and_scopes" {
-  command = apply
+  command = plan
 
   override_data {
     target = data.azuredevops_users.git_permissions["alice@example.com"]

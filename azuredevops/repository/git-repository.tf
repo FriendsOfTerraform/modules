@@ -18,4 +18,9 @@ resource "azuredevops_git_repository" "this" {
     username              = var.import != null ? var.import.username : null
     password              = var.import != null ? var.import.password : null
   }
+
+  lifecycle {
+    prevent_destroy = true
+    ignore_changes  = [initialization]
+  }
 }

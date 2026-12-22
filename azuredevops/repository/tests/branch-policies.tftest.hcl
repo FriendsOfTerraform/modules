@@ -1,4 +1,5 @@
 mock_provider "azuredevops" {
+  override_during = plan
   mock_data "azuredevops_project" {
     defaults = { id = "00000000-0000-0000-0000-000000000001" }
   }
@@ -28,7 +29,7 @@ variables {
 }
 
 run "exact_and_prefix_policies" {
-  command = apply
+  command = plan
   variables {
     branches = {
       "refs/heads/main" = {
@@ -274,7 +275,7 @@ run "exact_and_prefix_policies" {
 }
 
 run "iteration_vote_modes" {
-  command = apply
+  command = plan
   variables {
     branches = {
       main = {
@@ -320,7 +321,7 @@ run "iteration_vote_modes" {
 }
 
 run "expiration_units_and_never" {
-  command = apply
+  command = plan
   variables {
     branches = {
       main = {
@@ -370,7 +371,7 @@ run "reject_manual_expiration_over_limit" {
 }
 
 run "manual_immediate_and_automatic_prefix" {
-  command = apply
+  command = plan
   variables {
     branches = {
       main = {

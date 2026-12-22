@@ -2,12 +2,14 @@
 
 These tests use Terraform's mocked Azure DevOps provider. They never contact an
 Azure DevOps organization, require no PAT, and create no real resources.
-Mocked `apply` runs let assertions inspect computed values; they are not live
-integration tests and do not verify Azure DevOps API behavior.
+Most scenarios use mocked plans with computed values supplied during planning.
+The lifecycle scenario uses a mocked apply followed by a plan and then forgets
+the mocked objects without destroying them. These are not live integration
+tests and do not verify Azure DevOps API behavior or real import IDs.
 
 ## Running
 
-Use Terraform 1.7 or newer for provider mocking. The suite was verified with
+Use Terraform 1.11 or newer for plan-time mocking. The suite was verified with
 Terraform 1.13.4 and `microsoft/azuredevops` 1.16.0; provider 1.16.0's write-only
 import password requires Terraform 1.11 or newer.
 
@@ -30,6 +32,8 @@ Initialization downloads the provider but does not authenticate to Azure DevOps.
   initialization, repository settings, branch-name normalization, source
   branch/commit/tag routing, default/wildcard exclusions, empty resource maps,
   and the created-branches output shape and values.
+- [lifecycle.tftest.hcl](lifecycle.tftest.hcl): retaining existing
+  initialization and branch-source fields when configuration changes.
 - [branch-policies.tftest.hcl](branch-policies.tftest.hcl): exact and prefix
   instances of all six branch-policy resource types, setting mappings, blocking
   requirements, reviewer identity/storage-key lookups, named-policy addresses,
