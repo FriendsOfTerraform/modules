@@ -206,7 +206,7 @@ variable "permissions" {
 
 variable "triggers" {
   type = object({
-    /// CI override settings. Null leaves the provider's CI block unconfigured.
+    /// CI override settings. When triggers is supplied, null leaves CI unconfigured.
     ///
     /// @since 1.0.0
     continuous_integration = optional(object({
@@ -310,8 +310,10 @@ variable "triggers" {
   description = <<EOT
       Trigger configuration for the pipeline.
 
-      continuous_integration null leaves the provider's ci_trigger block
-      unconfigured. When supplied, it uses Terraform CI override settings:
+      When triggers is null, CI uses the YAML configuration. When triggers is
+      supplied and continuous_integration is null, the provider's ci_trigger
+      block is unconfigured. When continuous_integration is supplied, it uses
+      Terraform CI override settings:
       branch_filters and optional path_filters contain include/exclude lists,
       and batch_changes_while_a_build_is_in_progress defaults to false.
       enable_continuous_integration defaults to true. When false, the override

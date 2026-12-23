@@ -25,8 +25,7 @@ authentication, the provider supports `AZDO_ORG_SERVICE_URL` and
 
 ### Basic pipeline
 
-This example uses the module from a local checkout. Adjust the relative path
-for your configuration.
+The examples use the GitHub module source pinned to `v1.0.1`.
 
 ```hcl
 terraform {
@@ -41,7 +40,7 @@ terraform {
 provider "azuredevops" {}
 
 module "pipeline" {
-  source = "./azuredevops/pipeline"
+  source = "github.com/FriendsOfTerraform/azuredevops-pipeline.git?ref=v1.0.1"
 
   name         = "Application CI"
   project_name = "Example Project"
@@ -59,14 +58,15 @@ output "pipeline_id" {
 }
 ```
 
-By default the pipeline is enabled, and no variables, variable groups,
-permissions, or explicit trigger blocks are configured.
+By default the pipeline is enabled and CI uses the YAML configuration. No
+variables, variable groups, permissions, schedules, or build-completion
+triggers are configured.
 
 ### Variables, triggers, and permissions
 
 ```hcl
 module "pipeline" {
-  source = "./azuredevops/pipeline"
+  source = "github.com/FriendsOfTerraform/azuredevops-pipeline.git?ref=v1.0.1"
 
   name         = "Application CI"
   project_name = "Example Project"
@@ -175,9 +175,11 @@ nonblank and cannot have surrounding whitespace.
 
 #### Continuous integration
 
-`continuous_integration` defaults to `null`, leaving the provider's CI block
-unconfigured. When supplied, it configures a Terraform CI override instead of
-`use_yaml`.
+When `triggers` is omitted or `null`, CI uses the YAML configuration
+(`use_yaml = true`). When a `triggers` object is supplied but its
+`continuous_integration` field is omitted or `null`, the provider's CI block
+is left unconfigured. Supplying `continuous_integration` configures a Terraform
+CI override instead of `use_yaml`.
 
 | Field | Default | Description |
 |---|---|---|
