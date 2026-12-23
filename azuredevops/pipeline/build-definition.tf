@@ -74,6 +74,14 @@ resource "azuredevops_build_definition" "this" {
   }
 
   dynamic "ci_trigger" {
+    for_each = var.triggers == null ? [true] : []
+
+    content {
+      use_yaml = true
+    }
+  }
+
+  dynamic "ci_trigger" {
     for_each = var.triggers == null ? [] : (
       var.triggers.continuous_integration == null ? [] : [var.triggers.continuous_integration]
     )

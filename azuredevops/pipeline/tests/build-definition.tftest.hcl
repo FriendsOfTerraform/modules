@@ -24,8 +24,12 @@ run "azure_repos_source" {
   command = apply
 
   assert {
-    condition     = length(azuredevops_build_definition.this.ci_trigger) == 0
-    error_message = "An omitted CI configuration must leave ci_trigger unconfigured."
+    condition = (
+      length(azuredevops_build_definition.this.ci_trigger) == 1 &&
+      azuredevops_build_definition.this.ci_trigger[0].use_yaml == true &&
+      length(azuredevops_build_definition.this.ci_trigger[0].override) == 0
+    )
+    error_message = "Omitted triggers must use YAML for CI without a Terraform override."
   }
 
   assert {
@@ -196,6 +200,19 @@ run "null_ci_ignores_other_triggers" {
   assert {
     condition     = length(azuredevops_build_definition.this.ci_trigger) == 0
     error_message = "An empty triggers object must leave CI unconfigured."
+  }
+}
+
+run "explicit_null_triggers_use_yaml" {
+  command = apply
+  variables { triggers = null }
+  assert {
+    condition = (
+      length(azuredevops_build_definition.this.ci_trigger) == 1 &&
+      azuredevops_build_definition.this.ci_trigger[0].use_yaml == true &&
+      length(azuredevops_build_definition.this.ci_trigger[0].override) == 0
+    )
+    error_message = "Explicitly null triggers must restore YAML CI without an override."
   }
 }
 
